@@ -1,0 +1,6 @@
+{
+  "name": "แผนที่ 3 มิติ โรงเรียนศรีสังวาลย์เชียงใหม่",
+  "description": "แผนที่โรงเรียน 3 มิติแบบโต้ตอบได้ สไตล์ Low-Poly สีสันสดใส ของโรงเรียนศรีสังวาลย์เชียงใหม่ พร้อมโหมดกลางวัน-กลางคืน และระบบนำทางอาคาร",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
