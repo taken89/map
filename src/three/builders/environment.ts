@@ -19,7 +19,7 @@ export function buildEnvironment(
   envGroup.name = 'Environment';
 
   // 1. Extended Terrain Ground
-  const outerGroundGeo = new THREE.PlaneGeometry(560, 560);
+  const outerGroundGeo = new THREE.PlaneGeometry(600, 600);
   outerGroundGeo.rotateX(-Math.PI / 2);
   const outerGroundMat = new THREE.MeshStandardMaterial({
     color: 0x95d182,
@@ -27,18 +27,25 @@ export function buildEnvironment(
     metalness: 0.0,
   });
   const outerGround = new THREE.Mesh(outerGroundGeo, outerGroundMat);
-  outerGround.position.y = -0.08;
+  outerGround.position.y = -0.1;
   outerGround.receiveShadow = true;
   envGroup.add(outerGround);
 
-  // Main School Campus Grass Pad
-  const campusPadGeo = new THREE.BoxGeometry(156, 0.24, 144);
+  // Main School Campus Footprint matching the elongated rectangle in 09.jpg (78 wide x 190 long)
+  const campusSoilBase = new THREE.Mesh(
+    new THREE.BoxGeometry(78.4, 0.5, 190.4),
+    mats.soilMat
+  );
+  campusSoilBase.position.set(-1, -0.32, 0);
+  envGroup.add(campusSoilBase);
+
+  const campusPadGeo = new THREE.BoxGeometry(78, 0.24, 190);
   const campusPad = new THREE.Mesh(campusPadGeo, mats.grassMat);
-  campusPad.position.set(0, -0.1, -6);
+  campusPad.position.set(-1, -0.08, 0);
   campusPad.receiveShadow = true;
   envGroup.add(campusPad);
 
-  // Continuous Chiang Mai Mountain Ridge Backdrop (matching upper horizon of 06.PNG)
+  // Continuous Chiang Mai Mountain Ridge Backdrop
   const mountainMatBack = new THREE.MeshStandardMaterial({
     color: 0x5c8f73,
     roughness: 0.95,
@@ -50,14 +57,14 @@ export function buildEnvironment(
     flatShading: true,
   });
   const ridgeConfigs: [number, number, number, number, boolean][] = [
-    [-190, -185, 78, 42, false],
-    [-115, -195, 92, 54, true],
-    [-40, -190, 82, 46, false],
-    [35, -200, 96, 58, true],
-    [115, -192, 86, 48, false],
-    [195, -182, 76, 40, true],
-    [-205, -100, 66, 32, false],
-    [205, -95, 68, 34, false],
+    [-190, -210, 78, 42, false],
+    [-115, -220, 92, 54, true],
+    [-40, -215, 82, 46, false],
+    [35, -225, 96, 58, true],
+    [115, -217, 86, 48, false],
+    [195, -205, 76, 40, true],
+    [-205, -120, 66, 32, false],
+    [205, -115, 68, 34, false],
   ];
   for (const [hx, hz, hr, hh, front] of ridgeConfigs) {
     const hill = new THREE.Mesh(
@@ -69,7 +76,7 @@ export function buildEnvironment(
     envGroup.add(hill);
   }
 
-  // 2. Highway 1001 (Front / West along Z = +76)
+  // 2. Highway 1001 along Front / West edge (Z = +102)
   const highwayGroup = new THREE.Group();
   const roadTex = createHighwayRoadTexture(maxAnisotropy);
   const hwyMat = new THREE.MeshStandardMaterial({
@@ -77,14 +84,13 @@ export function buildEnvironment(
     roughness: 0.85,
     metalness: 0.05,
   });
-  const hwyMesh = new THREE.Mesh(new THREE.BoxGeometry(360, 0.16, 13.5), hwyMat);
-  hwyMesh.position.set(0, 0.04, 76);
+  const hwyMesh = new THREE.Mesh(new THREE.BoxGeometry(360, 0.16, 13.0), hwyMat);
+  hwyMesh.position.set(0, 0.04, 102);
   hwyMesh.receiveShadow = true;
   highwayGroup.add(hwyMesh);
 
-  // Median strip with flowering shrubs
   const median = new THREE.Mesh(new THREE.BoxGeometry(360, 0.22, 1.4), mats.curbMat);
-  median.position.set(0, 0.08, 76);
+  median.position.set(0, 0.08, 102);
   highwayGroup.add(median);
 
   const shrubGeo = new THREE.DodecahedronGeometry(0.45, 0);
@@ -92,13 +98,13 @@ export function buildEnvironment(
   const flowerMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.8, flatShading: true });
   for (let mx = -96; mx <= 96; mx += 8) {
     const s = new THREE.Mesh(shrubGeo, mx % 16 === 0 ? flowerMat : shrubMat);
-    s.position.set(mx, 0.4, 76);
+    s.position.set(mx, 0.4, 102);
     highwayGroup.add(s);
   }
 
   // Entrance Apron connecting Highway 1001 to Gate & Wheelchair Walkway
-  const apron = new THREE.Mesh(new THREE.BoxGeometry(16, 0.14, 9), mats.roadMat);
-  apron.position.set(-5.2, 0.03, 67.5);
+  const apron = new THREE.Mesh(new THREE.BoxGeometry(14, 0.14, 8), mats.roadMat);
+  apron.position.set(-11, 0.03, 95);
   apron.receiveShadow = true;
   highwayGroup.add(apron);
 
@@ -108,10 +114,10 @@ export function buildEnvironment(
   // Animated cars on Highway 1001
   const animatedCars: EnvironmentRefs['animatedCars'] = [];
   const carSpecs: { x: number; z: number; dir: 1 | -1; color: number; type: 'car' | 'van' | 'pickup'; speed: number }[] = [
-    { x: -60, z: 73.0, dir: 1, color: 0xef4444, type: 'car', speed: 12 },
-    { x: 25, z: 73.0, dir: 1, color: 0x3b82f6, type: 'pickup', speed: 10 },
-    { x: 75, z: 79.0, dir: -1, color: 0xf8fafc, type: 'van', speed: 11 },
-    { x: -20, z: 79.0, dir: -1, color: 0xf59e0b, type: 'car', speed: 13.5 },
+    { x: -60, z: 99.0, dir: 1, color: 0xef4444, type: 'car', speed: 12 },
+    { x: 25, z: 99.0, dir: 1, color: 0x3b82f6, type: 'pickup', speed: 10 },
+    { x: 75, z: 105.0, dir: -1, color: 0xf8fafc, type: 'van', speed: 11 },
+    { x: -20, z: 105.0, dir: -1, color: 0xf59e0b, type: 'car', speed: 13.5 },
   ];
   for (const spec of carSpecs) {
     const car = createLowPolyVehicle(spec.color, spec.type, mats);
@@ -121,59 +127,52 @@ export function buildEnvironment(
     animatedCars.push({ mesh: car, speed: spec.speed * spec.dir, minX: -125, maxX: 125 });
   }
 
-  // 3. Single Main Road & Parallel 2m Wheelchair Walkway (Front Gate Z=+66 -> Rear Exit Z=-78)
-  const addRoadSegment = (x: number, z: number, w: number, d: number) => {
-    const road = new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, d), mats.roadMat);
-    road.position.set(x, 0.04, z);
-    road.receiveShadow = true;
-    envGroup.add(road);
+  // 3. Single Main Straight Road (X = -10.0) & Parallel 2m Wheelchair Walkway on Left (X = -13.7)
+  // Running continuously from Front Entrance (Z = +95) all the way to Rear Exit (Z = -95)
+  const mainRoad = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.1, 190), mats.roadMat);
+  mainRoad.position.set(-10.0, 0.05, 0);
+  mainRoad.receiveShadow = true;
+  envGroup.add(mainRoad);
 
-    const len = d;
-    const dashCount = Math.floor(len / 5);
-    const dashGeo = new THREE.BoxGeometry(0.22, 0.02, 2.2);
-    const dashMat = new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.7 });
-    for (let i = 0; i < dashCount; i++) {
-      const offset = -len / 2 + 2.5 + i * 5;
-      const dash = new THREE.Mesh(dashGeo, dashMat);
-      dash.position.set(x, 0.095, z + offset);
-      envGroup.add(dash);
-    }
-  };
+  const dashGeo = new THREE.BoxGeometry(0.2, 0.02, 2.2);
+  const dashMat = new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.7 });
+  for (let dz = -92; dz <= 92; dz += 5) {
+    const dash = new THREE.Mesh(dashGeo, dashMat);
+    dash.position.set(-10.0, 0.105, dz);
+    envGroup.add(dash);
+  }
 
-  // One single straight main campus road from Front Gate to Rear Exit
-  addRoadSegment(-3.5, -6, 5.2, 144);
-
-  // Parallel 2-meter Wheelchair Walkway on the LEFT side of the single road
+  // Parallel 2m Wheelchair Walkway on Left of Single Road
   const wheelchairGroup = new THREE.Group();
   const wcTex = createWheelchairPathTexture(maxAnisotropy);
+  wcTex.repeat.set(1, 18);
   const wcMat = new THREE.MeshStandardMaterial({
     map: wcTex,
     roughness: 0.65,
     metalness: 0.05,
   });
-  const wcDeck = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, 144), mats.concreteMat);
-  wcDeck.position.set(-7.3, 0.05, -6);
+  const wcDeck = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, 190), mats.concreteMat);
+  wcDeck.position.set(-13.7, 0.06, 0);
   wcDeck.receiveShadow = true;
   wheelchairGroup.add(wcDeck);
 
-  const wcSurface = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 144), wcMat);
+  const wcSurface = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 190), wcMat);
   wcSurface.rotation.x = -Math.PI / 2;
-  wcSurface.position.set(-7.3, 0.125, -6);
+  wcSurface.position.set(-13.7, 0.13, 0);
   wcSurface.receiveShadow = true;
   wheelchairGroup.add(wcSurface);
 
-  // Subtle low green border strip separating left-side buildings from wheelchair path
-  const curbDivider = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 144), mats.curbMat);
-  curbDivider.position.set(-8.5, 0.06, -6);
+  const curbDivider = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 190), mats.curbMat);
+  curbDivider.position.set(-14.9, 0.07, 0);
   wheelchairGroup.add(curbDivider);
 
   tagBuilding(wheelchairGroup, 'wheelchair-walkway');
   envGroup.add(wheelchairGroup);
 
-  // 4. White-Pillared Perimeter Fence (Front Gate & Rear Exit Gate openings at X = -10.5 .. +0.5)
-  const pillarGeo = new THREE.BoxGeometry(0.65, 2.2, 0.65);
-  const wallPanelGeo = new THREE.BoxGeometry(5.5, 1.3, 0.22);
-  const railGeo = new THREE.BoxGeometry(5.5, 0.75, 0.14);
+  // 4. Perimeter Fence (Front Z = +92, Back Z = -94, Left X = -39, Right X = +37)
+  const pillarGeo = new THREE.BoxGeometry(0.6, 2.1, 0.6);
+  const wallPanelGeo = new THREE.BoxGeometry(5.5, 1.25, 0.22);
+  const railGeo = new THREE.BoxGeometry(5.5, 0.72, 0.14);
 
   const buildFenceLine = (x1: number, z1: number, x2: number, z2: number, hasFrontRail = false) => {
     const dx = x2 - x1;
@@ -186,25 +185,25 @@ export function buildEnvironment(
       const px = x1 + dx * t;
       const pz = z1 + dz * t;
       const pillar = new THREE.Mesh(pillarGeo, mats.whiteWallMat);
-      pillar.position.set(px, 1.1, pz);
+      pillar.position.set(px, 1.05, pz);
       pillar.castShadow = true;
       envGroup.add(pillar);
 
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.28, 6, 6), mats.whiteWallMat);
-      cap.position.set(px, 2.35, pz);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.26, 6, 6), mats.whiteWallMat);
+      cap.position.set(px, 2.25, pz);
       envGroup.add(cap);
 
       if (i < segments) {
         const mx = px + (dx / segments) * 0.5;
         const mz = pz + (dz / segments) * 0.5;
         const seg = new THREE.Mesh(wallPanelGeo, mats.whiteWallMat);
-        seg.position.set(mx, 0.65, mz);
+        seg.position.set(mx, 0.62, mz);
         seg.rotation.y = angle + Math.PI / 2;
         envGroup.add(seg);
 
         if (hasFrontRail) {
           const rail = new THREE.Mesh(railGeo, mats.darkWoodMat);
-          rail.position.set(mx, 1.55, mz);
+          rail.position.set(mx, 1.5, mz);
           rail.rotation.y = angle + Math.PI / 2;
           envGroup.add(rail);
         }
@@ -212,78 +211,71 @@ export function buildEnvironment(
     }
   };
 
-  buildFenceLine(-75, 64, -10.5, 64, true);
-  buildFenceLine(0.5, 64, 75, 64, true);
-  buildFenceLine(-75, 64, -75, -74);
-  buildFenceLine(75, 64, 75, -74);
-  // Rear fence with Back Exit Gate opening (ทางออกด้านหลังโรงเรียน)
-  buildFenceLine(-75, -74, -10.5, -74);
-  buildFenceLine(0.5, -74, 75, -74);
+  // Front fence: LEFT side (-39..-16) is OPEN so visitors can enter ร้านหลานย่า directly from Highway 1001!
+  // Right side has entrance gate gap (-16..-6.5) and School Sign gap (+1.0..+13.0) so the sign protrudes cleanly from the fence line
+  buildFenceLine(-6.5, 92, 1.0, 92, true);
+  buildFenceLine(13.0, 92, 37, 92, true);
+  // Left & Right side fences
+  buildFenceLine(-39, 92, -39, -94);
+  buildFenceLine(37, 92, 37, -94);
+  // Rear fence with rear exit gate gap X = -16 .. -6.5
+  buildFenceLine(-39, -94, -16, -94);
+  buildFenceLine(-6.5, -94, 37, -94);
 
-  // Rear Exit Gate Pillars & Sign Arch
-  for (const rx of [-10.0, 0.2]) {
+  // Rear Exit Gate Pillars (ทางออกด้านหลังโรงเรียน)
+  for (const rx of [-15.5, -6.8]) {
     const rPillar = new THREE.Mesh(new THREE.BoxGeometry(0.95, 3.0, 0.95), mats.whiteWallMat);
-    rPillar.position.set(rx, 1.5, -74);
+    rPillar.position.set(rx, 1.5, -94);
     rPillar.castShadow = true;
     envGroup.add(rPillar);
     const rCap = new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 8), mats.whiteWallMat);
-    rCap.position.set(rx, 3.2, -74);
+    rCap.position.set(rx, 3.2, -94);
     envGroup.add(rCap);
   }
 
-  // 5. Instanced Perimeter & Campus Trees (green + golden Ratchaphruek + lush courtyard edges)
+  // 5. Instanced Perimeter & Campus Trees (matching 09.jpg lush borders)
   const treeGroup = new THREE.Group();
   const treePositions: { x: number; z: number; scale: number; tint: number }[] = [];
   const palette = [0x22c55e, 0x16a34a, 0x4ade80, 0x15803d, 0xfacc15];
 
   // Right perimeter trees (โซนขวา ต้นไม้รอบรั้ว)
-  for (let z = -70; z <= 58; z += 9.0) {
+  for (let z = -90; z <= 88; z += 11) {
     treePositions.push({
-      x: 68 + Math.sin(z) * 1.4,
+      x: 34.5 + Math.sin(z) * 0.9,
       z,
-      scale: 1.05 + Math.abs(Math.cos(z)) * 0.45,
-      tint: z % 18 === 0 ? 0xfacc15 : palette[Math.abs(Math.round(z)) % 4],
-    });
-  }
-  // Right-side garden grove flanking Front Lawn & Cafeteria (as seen on the right of 06.PNG!)
-  for (let z = 14; z <= 54; z += 10) {
-    treePositions.push({
-      x: 52 + (z % 20 === 0 ? 5 : 0),
-      z,
-      scale: 1.15 + (z % 15) * 0.02,
-      tint: palette[Math.abs(Math.round(z)) % 4],
+      scale: 1.0 + Math.abs(Math.cos(z)) * 0.45,
+      tint: z % 22 === 0 ? 0xfacc15 : palette[Math.abs(Math.round(z)) % 4],
     });
   }
   // Left perimeter trees
-  for (let z = -70; z <= 58; z += 10.5) {
+  for (let z = -90; z <= 88; z += 12) {
     treePositions.push({
-      x: -70.5 + Math.cos(z) * 1.2,
+      x: -36.5 + Math.cos(z) * 0.8,
       z,
-      scale: 1.0 + Math.abs(Math.sin(z)) * 0.4,
+      scale: 0.95 + Math.abs(Math.sin(z)) * 0.35,
       tint: palette[Math.abs(Math.round(z)) % 4],
     });
   }
-  // Back perimeter trees (skipping rear exit gate gap X = -12 to +2)
-  for (let x = -68; x <= 68; x += 10.5) {
-    if (x > -14 && x < 4) continue;
+  // Back perimeter trees (excluding rear exit gap)
+  for (let x = -34; x <= 34; x += 9) {
+    if (x > -17 && x < -5) continue;
     treePositions.push({
       x,
-      z: -70 + Math.sin(x) * 1.2,
-      scale: 1.05 + Math.abs(Math.cos(x)) * 0.35,
+      z: -91 + Math.sin(x) * 0.8,
+      scale: 1.0 + Math.abs(Math.cos(x)) * 0.3,
       tint: palette[Math.abs(Math.round(x)) % 5],
     });
   }
-  // Front decorative trees near entrance & school sign
+  // Front-right & Front-roadside trees visible in 09.jpg
   const extraTrees: [number, number, number, number][] = [
-    [22, 59, 1.25, 0xfacc15],
-    [32, 59, 1.15, 0x22c55e],
-    [44, 59, 1.25, 0x16a34a],
-    [58, 59, 1.3, 0xfacc15],
-    [-34, 59, 1.1, 0x22c55e],
-    [-46, 59, 1.25, 0x15803d],
-    [-58, 59, 1.15, 0x4ade80],
-    [3, 48, 1.0, 0x16a34a],
-    [38, 46, 1.1, 0x22c55e],
+    [-4, 78, 1.35, 0x15803d],
+    [-3, 68, 1.15, 0x16a34a],
+    [23, 86, 1.25, 0xfacc15],
+    [17, 86, 1.15, 0x22c55e],
+    [28, 72, 1.25, 0x16a34a],
+    [14, 75, 1.1, 0x15803d],
+    [-32, 86, 1.15, 0x22c55e],
+    [-19, 86, 1.05, 0x16a34a],
   ];
   for (const [x, z, s, c] of extraTrees) {
     treePositions.push({ x, z, scale: s, tint: c });
@@ -297,8 +289,8 @@ export function buildEnvironment(
   trunkInst.castShadow = true;
   trunkInst.receiveShadow = true;
 
-  const crownGeo = new THREE.DodecahedronGeometry(1.75, 0);
-  crownGeo.translate(0, 3.4, 0);
+  const crownGeo = new THREE.DodecahedronGeometry(1.7, 0);
+  crownGeo.translate(0, 3.3, 0);
   const crownMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, flatShading: true });
   const crownInst = new THREE.InstancedMesh(crownGeo, crownMat, count);
   crownInst.castShadow = true;
@@ -328,29 +320,30 @@ export function buildEnvironment(
   treeGroup.add(trunkInst);
   treeGroup.add(crownInst);
 
-  for (const [hx, hz] of [[66, 12], [66, 21], [66, 3]]) {
-    const heroTree = createLowPolyTree(1.3, hz === 12 ? 0xfacc15 : 0x22c55e, 'round');
+  for (const [hx, hz] of [[33, 18], [33, 27], [33, 9]]) {
+    const heroTree = createLowPolyTree(1.25, hz === 18 ? 0xfacc15 : 0x22c55e, 'round');
     heroTree.position.set(hx, 0, hz);
     treeGroup.add(heroTree);
   }
   tagBuilding(treeGroup, 'perimeter-trees');
   envGroup.add(treeGroup);
 
-  // 6. Street Lamps (along Highway 1001 & single main campus road + wheelchair walkway)
+  // 6. Street Lamps along Highway 1001 & single main campus road + wheelchair path
   const lampSpecs: [number, number, number][] = [
-    [-38, 70, Math.PI / 2],
-    [-16, 70, Math.PI / 2],
-    [10, 70, Math.PI / 2],
-    [35, 70, Math.PI / 2],
-    [-0.4, 52, Math.PI],
-    [-8.8, 38, 0],
-    [-0.4, 24, Math.PI],
-    [-8.8, 10, 0],
-    [-0.4, -6, Math.PI],
-    [-8.8, -22, 0],
-    [-0.4, -38, Math.PI],
-    [-8.8, -54, 0],
-    [-0.4, -68, Math.PI],
+    [-32, 96, Math.PI / 2],
+    [-10, 96, Math.PI / 2],
+    [12, 96, Math.PI / 2],
+    [32, 96, Math.PI / 2],
+    [-7.1, 76, Math.PI],
+    [-15.2, 58, 0],
+    [-7.1, 40, Math.PI],
+    [-15.2, 22, 0],
+    [-7.1, 4, Math.PI],
+    [-15.2, -14, 0],
+    [-7.1, -32, Math.PI],
+    [-15.2, -50, 0],
+    [-7.1, -68, Math.PI],
+    [-15.2, -84, 0],
   ];
   for (const [lx, lz, rot] of lampSpecs) {
     const lamp = createStreetLamp(mats);
@@ -362,15 +355,15 @@ export function buildEnvironment(
   // Budgeted Warm PointLights for Night Illumination
   const nightLights: THREE.PointLight[] = [];
   const lightSpots: [number, number, number, number][] = [
-    [-8, 6.5, 63, 24],     // Entrance gate
-    [9, 6.0, 58, 22],      // School Sign & Buddha
-    [-23, 6.0, 55, 22],    // Larn-Ya Cafe
-    [20, 8.5, 42, 30],     // Flagpole & Front Lawn
-    [20, 8.5, 18, 42],     // 3 Red-Roof Academic Buildings
-    [20, 8.5, -14, 32],    // Dome Courtyard
-    [48, 6.5, -4, 28],     // Cafeteria
-    [6, 7.0, -38, 38],     // Dormitories center
-    [-44, 6.5, 16, 30],    // Left zone farm
+    [-11, 6.5, 90, 24],     // Entrance gate
+    [7, 6.0, 86, 22],       // School Sign & Buddha
+    [-25, 6.0, 81, 22],     // Larn-Ya Cafe
+    [10, 8.5, 62, 32],      // Flagpole & Front Lawn
+    [12, 9.0, 40, 42],      // Academic Courtyard
+    [10, 8.5, -12, 34],     // Dome Courtyard
+    [12, 8.0, -64, 38],     // Rear Dormitories
+    [-24, 6.5, 22, 32],     // Left Farm Zone mid
+    [-24, 6.5, -45, 32],    // Left Farm Zone back
   ];
   for (const [px, py, pz, dist] of lightSpots) {
     const pl = new THREE.PointLight(0xffcf70, 0, dist, 1.6);
@@ -402,7 +395,7 @@ export function buildEnvironment(
       puff.position.set(cx, cy, cz);
       cg.add(puff);
     }
-    cg.position.set(-90 + i * 32, 38 + (i % 3) * 4, -65 + (i % 4) * 28);
+    cg.position.set(-90 + i * 32, 40 + (i % 3) * 4, -85 + (i % 4) * 42);
     envGroup.add(cg);
     clouds.push(cg);
   }
@@ -413,7 +406,7 @@ export function buildEnvironment(
   for (let i = 0; i < starCount; i++) {
     const theta = Math.random() * Math.PI * 2;
     const phi = Math.random() * Math.PI * 0.42;
-    const r = 195 + Math.random() * 30;
+    const r = 205 + Math.random() * 30;
     starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
     starPos[i * 3 + 1] = r * Math.cos(phi) + 15;
     starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);

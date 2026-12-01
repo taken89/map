@@ -111,7 +111,7 @@ export class CampusSceneManager {
     // 3. Scene & Studio Environment Map
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x87cefa);
-    this.scene.fog = new THREE.FogExp2(0x87cefa, 0.0026);
+    this.scene.fog = new THREE.FogExp2(0x87cefa, 0.0020);
 
     const pmremGenerator = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -149,8 +149,8 @@ export class CampusSceneManager {
     this.dirLight.shadow.mapSize.width = 2048;
     this.dirLight.shadow.mapSize.height = 2048;
     this.dirLight.shadow.camera.near = 10;
-    this.dirLight.shadow.camera.far = 260;
-    const sd = 95;
+    this.dirLight.shadow.camera.far = 300;
+    const sd = 115;
     this.dirLight.shadow.camera.left = -sd;
     this.dirLight.shadow.camera.right = sd;
     this.dirLight.shadow.camera.top = sd;
